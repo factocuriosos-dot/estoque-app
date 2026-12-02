@@ -69,11 +69,41 @@ export default function ValePalete() {
 
       // Gerar número do vale (VP-AAAA-NNNN)
       const ano = new Date().getFullYear()
-      const { count } = await supabase
-        .from('vale_palete')
-        .select('*', { count: 'exact', head: true })
+      let sequencial = 1
 
-      const numero = `VP-${ano}-${String((count || 0) + 1).padStart(4, '0')}`
+      // Buscar o último número do ano atual
+      const { data: ultimoVale } = await supabase
+        .from('vale_palete')
+        .select('numero')
+        .like('numero', `VP-${ano}-%`)
+        .order('numero', { ascending: false })
+        .limit(1)
+
+      if (ultimoVale && ultimoVale.length > 0) {
+        const match = ultimoVale[0].numero.match(/VP-\d+-(\d+)/)
+        if (match) {
+          sequencial = parseInt(match[1]) + 1
+        }
+      }
+
+      let numero = `VP-${ano}-${String(sequencial).padStart(4, '0')}`
+
+      // Verificar se o número já existe e incrementar até encontrar um livre
+      let numeroExistente = true
+      while (numeroExistente) {
+        const { data: existente } = await supabase
+          .from('vale_palete')
+          .select('id')
+          .eq('numero', numero)
+          .maybeSingle()
+
+        if (existente) {
+          sequencial++
+          numero = `VP-${ano}-${String(sequencial).padStart(4, '0')}`
+        } else {
+          numeroExistente = false
+        }
+      }
 
       const { error: insertError } = await supabase.from('vale_palete').insert({
         numero,
