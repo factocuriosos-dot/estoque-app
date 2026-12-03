@@ -28,6 +28,8 @@ export default function Inventario() {
   const [busca, setBusca] = useState('')
   // Tipo de Mapa Cego: 'cego' (totalmente cego) | 'quantidades' (mostra estoque)
   const [tipoMapaCego, setTipoMapaCego] = useState('cego')
+  // Escopo da impressão: 'todos' | 'positivos' (quantidade maior que 0)
+  const [escopoMapaCego, setEscopoMapaCego] = useState('todos')
 
   useEffect(() => {
     let ativo = true
@@ -99,18 +101,31 @@ export default function Inventario() {
   //   'cego'        -> Mapa totalmente cego (não mostra estoque do sistema)
   //   'quantidades' -> Mapa aparecendo as quantidades (mostra estoque do sistema)
   //
+  // Escopo:
+  //   'todos'     -> imprime todos os produtos
+  //   'positivos' -> imprime apenas produtos com quantidade maior que 0
+  //
   // Em todas as impressões, a sequência é por código do produto, do menor para o maior.
-  function imprimirMapaCego(tipo = 'cego') {
+  function imprimirMapaCego(tipo = 'cego', escopo = 'todos') {
     const mostrarQuantidade = tipo === 'quantidades'
+    const apenasPositivos = escopo === 'positivos'
 
-    // Todos os produtos, ordenados por código do menor para o maior.
-    const ordenados = [...produtos].sort((a, b) =>
+    let selecionados = [...produtos]
+    if (apenasPositivos) {
+      selecionados = selecionados.filter((p) => Number(p.quantidade) > 0)
+    }
+
+    // Sequência por código do produto, do menor para o maior.
+    const ordenados = selecionados.sort((a, b) =>
       compararCodigo(a.codigo, b.codigo),
     )
 
     const tipoTexto = mostrarQuantidade
       ? 'Mapa aparecendo as quantidades'
       : 'Mapa totalmente cego'
+    const filtroTexto = apenasPositivos
+      ? 'Apenas produtos com quantidade maior que 0'
+      : 'Todos os produtos'
 
     const dataHoje = new Date().toLocaleDateString('pt-BR')
     const horaAgora = new Date().toLocaleTimeString('pt-BR', {
@@ -217,6 +232,7 @@ export default function Inventario() {
   <div class="info-topo">
     <span>Data da contagem: ${dataHoje} — ${horaAgora}</span>
     <span>Tipo: ${tipoTexto}</span>
+    <span>Filtro: ${filtroTexto}</span>
     <span>Ordenado por código (menor para o maior)</span>
     <span>Conferente: ____________________________</span>
     <span>Total de itens: ${ordenados.length}</span>
@@ -268,8 +284,21 @@ export default function Inventario() {
             <option value="cego">Mapa totalmente cego</option>
             <option value="quantidades">Mapa aparecendo as quantidades</option>
           </select>
+          {/* Filtro de escopo */}
+          <select
+            value={escopoMapaCego}
+            onChange={(e) => setEscopoMapaCego(e.target.value)}
+            aria-label="Filtro de escopo do Mapa Cego"
+            title="Escolha quais produtos imprimir"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+          >
+            <option value="todos">Imprimir todos os produtos</option>
+            <option value="positivos">
+              Imprimir apenas os produtos maior que 0
+            </option>
+          </select>
           <button
-            onClick={() => imprimirMapaCego(tipoMapaCego)}
+            onClick={() => imprimirMapaCego(tipoMapaCego, escopoMapaCego)}
             disabled={loading}
             className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
