@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Save, Truck, FileText } from 'lucide-react'
+import { ArrowLeft, Save } from 'lucide-react'
 
 export default function ValePalete() {
   const navigate = useNavigate()
@@ -22,11 +22,7 @@ export default function ValePalete() {
     observacoes: '',
   })
 
-  useEffect(() => {
-    carregarDados()
-  }, [])
-
-  async function carregarDados() {
+  const carregarDados = useCallback(async () => {
     try {
       setLoading(true)
 
@@ -52,7 +48,12 @@ export default function ValePalete() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    carregarDados()
+  }, [carregarDados])
 
   function handleChange(e) {
     const { name, value } = e.target

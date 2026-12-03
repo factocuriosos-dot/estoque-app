@@ -14,7 +14,7 @@ import {
   Building2,
   BarChart,
 } from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth } from '../contexts/useAuth'
 
 export default function Sidebar({ open, onClose }) {
   const { user, perfil, signOut, isAdmin } = useAuth()

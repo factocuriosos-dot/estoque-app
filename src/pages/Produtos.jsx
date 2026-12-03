@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { registrarLog } from '../lib/log'
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth } from '../contexts/useAuth'
 import { Plus, Search, Pencil, Trash2, X, Check } from 'lucide-react'
 
 const unidades = ['UN', 'CX', 'KG', 'LT', 'MT', 'PC', 'PT', 'FD']

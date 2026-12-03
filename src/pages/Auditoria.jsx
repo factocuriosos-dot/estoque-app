@@ -22,19 +22,25 @@ export default function Auditoria() {
   const [dataInicio, setDataInicio] = useState('')
   const [dataFim, setDataFim] = useState('')
 
-  async function carregar() {
-    setLoading(true)
-    const { data } = await supabase
-      .from('log_atividades')
-      .select('*')
-      .order('criado_em', { ascending: false })
-      .limit(500)
-    setLogs(data || [])
-    setLoading(false)
-  }
-
   useEffect(() => {
+    let ativo = true
+
+    async function carregar() {
+      const { data } = await supabase
+        .from('log_atividades')
+        .select('*')
+        .order('criado_em', { ascending: false })
+        .limit(500)
+      if (!ativo) return
+      setLogs(data || [])
+      setLoading(false)
+    }
+
     carregar()
+
+    return () => {
+      ativo = false
+    }
   }, [])
 
   const usuariosUnicos = Array.from(

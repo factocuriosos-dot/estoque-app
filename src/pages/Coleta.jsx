@@ -28,7 +28,6 @@ export default function Coleta() {
   const [editandoObs, setEditandoObs] = useState(null)
 
   async function carregar() {
-    setLoading(true)
     const { data } = await supabase
       .from('notas_fiscais')
       .select('*')
@@ -39,7 +38,24 @@ export default function Coleta() {
   }
 
   useEffect(() => {
-    carregar()
+    let ativo = true
+
+    async function carregarInicial() {
+      const { data } = await supabase
+        .from('notas_fiscais')
+        .select('*')
+        .eq('tipo', 'saida')
+        .order('data_emissao', { ascending: false })
+      if (!ativo) return
+      setNotas(data || [])
+      setLoading(false)
+    }
+
+    carregarInicial()
+
+    return () => {
+      ativo = false
+    }
   }, [])
 
   const transportadorasUnicas = Array.from(

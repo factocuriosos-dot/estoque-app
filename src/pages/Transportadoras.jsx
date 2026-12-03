@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { Plus, Edit2, Trash2, Truck, X, Save } from 'lucide-react'
+import { Plus, Edit2, Truck, X, Save } from 'lucide-react'
 
 export default function Transportadoras() {
   const [transportadoras, setTransportadoras] = useState([])

@@ -5,7 +5,6 @@ export default function ValePaletePrint({ vale, onClose }) {
   const printRef = useRef()
 
   function handlePrint() {
-    const content = printRef.current
     const windowPrint = window.open('', '', 'width=800,height=600')
     
     windowPrint.document.write(`

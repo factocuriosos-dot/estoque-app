@@ -28,10 +28,6 @@ export default function Relatorios() {
   const [loadingHP, setLoadingHP] = useState(false)
   const [buscando, setBuscando] = useState(false)
 
-  useEffect(() => {
-    carregarMovimentacoes()
-  }, [])
-
   async function carregarMovimentacoes() {
     setLoading(true)
     const { data } = await supabase
@@ -43,6 +39,11 @@ export default function Relatorios() {
     setMovimentacoes(data || [])
     setLoading(false)
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    carregarMovimentacoes()
+  }, [])
 
   async function buscarProdutos(termo) {
     if (!termo || termo.length < 1) {

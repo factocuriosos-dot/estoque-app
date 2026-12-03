@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-
-const AuthContext = createContext({})
+import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -61,19 +60,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export const useAuth = () => useContext(AuthContext)
-async function carregarPerfil(userId) {
-  if (!userId) {
-    setPerfil(null)
-    return
-  }
-  const { data, error } = await supabase
-    .from('usuarios_perfil')
-    .select('*')
-    .eq('user_id', userId)
-    .single()
-  console.log('=== PERFIL ===', { userId, data, error })
-  setPerfil(data || null)
 }

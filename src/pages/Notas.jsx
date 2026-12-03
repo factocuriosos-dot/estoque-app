@@ -15,8 +15,6 @@ import {
   CheckSquare,
   Square,
   PackagePlus,
-  PackageMinus,
-  Undo2,
   Save,
   Plus,
 } from 'lucide-react'
@@ -60,8 +58,8 @@ export default function Notas() {
   const [nota, setNota] = useState(null)
   const [salvandoMov, setSalvandoMov] = useState(false)
   const [erroMov, setErroMov] = useState('')
-  const [mensagemMov, setMensagemMov] = useState(null)
-
+  // Mensagem de movimentação só é setada; o valor não é renderizado.
+  const [, setMensagemMov] = useState(null)
   const [selecionadas, setSelecionadas] = useState([])
 
   useEffect(() => {
@@ -637,7 +635,7 @@ export default function Notas() {
           ok: true,
           msg: `Nota ${dados.numero} importada como ${tipo === 'entrada' ? 'ENTRADA' : 'SAÍDA'} com ${dados.itens.length} item(ns). ${detalhesExtra.join(' | ')}`,
         })
-      } catch (err) {
+      } catch {
         resultados.push({
           arquivo: arquivo.name,
           ok: false,

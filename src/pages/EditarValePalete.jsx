@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Save, Truck, FileText } from 'lucide-react'
+import { ArrowLeft, Save } from 'lucide-react'
 
 export default function EditarValePalete() {
   const { id } = useParams()
@@ -23,11 +23,7 @@ export default function EditarValePalete() {
     observacoes: '',
   })
 
-  useEffect(() => {
-    carregarDados()
-  }, [id])
-
-  async function carregarDados() {
+  const carregarDados = useCallback(async () => {
     try {
       setLoading(true)
       
@@ -79,7 +75,12 @@ export default function EditarValePalete() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [id])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    carregarDados()
+  }, [carregarDados])
 
   function handleChange(e) {
     const { name, value } = e.target

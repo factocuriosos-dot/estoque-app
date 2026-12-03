@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth } from '../contexts/useAuth'
 import {
   Package,
   FileText,
@@ -30,10 +30,6 @@ export default function Dashboard() {
     saidasHoje: 0,
   })
   const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    carregarResumo()
-  }, [])
 
   async function carregarResumo() {
     setLoading(true)
@@ -80,6 +76,11 @@ export default function Dashboard() {
     })
     setLoading(false)
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    carregarResumo()
+  }, [])
 
   const saudacao = () => {
     const hora = new Date().getHours()

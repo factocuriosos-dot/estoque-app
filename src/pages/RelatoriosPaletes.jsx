@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { ArrowLeft, FileText, TrendingUp, TrendingDown, Package, Calendar } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -20,11 +20,7 @@ export default function RelatoriosPaletes() {
     porDia: [],
   })
 
-  useEffect(() => {
-    carregarDados()
-  }, [filtro])
-
-  async function carregarDados() {
+  const carregarDados = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -112,7 +108,12 @@ export default function RelatoriosPaletes() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filtro])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    carregarDados()
+  }, [carregarDados])
 
   function handleFiltroChange(e) {
     const { name, value } = e.target

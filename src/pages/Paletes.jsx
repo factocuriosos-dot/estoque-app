@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { Truck, Plus, AlertTriangle, Package, History, Edit2, Trash2, X } from 'lucide-react'
+import {
+  Truck,
+  Plus,
+  AlertTriangle,
+  Package,
+  History,
+  Edit2,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 export default function Paletes() {
@@ -18,28 +27,32 @@ export default function Paletes() {
   async function carregarDados() {
     try {
       setLoading(true)
-      
+
       const { data, error } = await supabase
         .from('saldo_paletes')
         .select('*')
         .order('transportadora', { ascending: true })
-      
+
       if (error) throw error
-      
-      const saldoFiltrado = (data || []).filter(item => item.saldo_devedor !== 0)
+
+      const saldoFiltrado = (data || []).filter(
+        (item) => item.saldo_devedor !== 0,
+      )
       setSaldo(saldoFiltrado)
 
       // Carregar vales recentes
       const { data: valesData, error: valesError } = await supabase
         .from('vale_palete')
-        .select(`
+        .select(
+          `
           *,
           transportadoras(nome_fantasia, razao_social),
           tipos_palete(nome, codigo)
-        `)
+        `,
+        )
         .order('data_emissao', { ascending: false })
         .limit(10)
-      
+
       if (valesError) throw valesError
       setValesRecentes(valesData || [])
     } catch (err) {
@@ -51,17 +64,17 @@ export default function Paletes() {
 
   async function confirmarExclusao() {
     if (!valeParaExcluir) return
-    
+
     try {
       setExcluindo(true)
-      
+
       const { error } = await supabase
         .from('vale_palete')
         .delete()
         .eq('id', valeParaExcluir.id)
-      
+
       if (error) throw error
-      
+
       setValeParaExcluir(null)
       await carregarDados()
     } catch (err) {
@@ -96,8 +109,12 @@ export default function Paletes() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Controle of Paletes</h1>
-          <p className="text-gray-500 mt-1">Saldo devedor de paletes por transportadora</p>
+          <h1 className="text-2xl font-bold text-gray-800">
+            Controle of Paletes
+          </h1>
+          <p className="text-gray-500 mt-1">
+            Saldo devedor de paletes por transportadora
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Link
@@ -159,9 +176,11 @@ export default function Paletes() {
       {/* Tabela de saldo */}
       <div className="bg-white rounded-lg border overflow-hidden">
         <div className="px-6 py-4 border-b bg-gray-50">
-          <h2 className="font-semibold text-gray-800">Saldo Devedor por Transportadora</h2>
+          <h2 className="font-semibold text-gray-800">
+            Saldo Devedor por Transportadora
+          </h2>
         </div>
-        
+
         {saldo.length === 0 ? (
           <div className="p-8 text-center text-gray-500">
             <Package size={48} className="mx-auto mb-4 text-gray-300" />
@@ -172,20 +191,38 @@ export default function Paletes() {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Transportadora</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo de Palete</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Saldo Devedor</th>
-                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    Transportadora
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    Tipo de Palete
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                    Saldo Devedor
+                  </th>
+                  <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+                    Status
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {saldo.map((item) => (
-                  <tr key={`${item.transportadora_id}-${item.tipo_palete_id}`} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 font-medium text-gray-800">{item.transportadora}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.tipo_palete}</td>
+                  <tr
+                    key={`${item.transportadora_id}-${item.tipo_palete_id}`}
+                    className="hover:bg-gray-50"
+                  >
+                    <td className="px-6 py-4 font-medium text-gray-800">
+                      {item.transportadora}
+                    </td>
+                    <td className="px-6 py-4 text-gray-600">
+                      {item.tipo_palete}
+                    </td>
                     <td className="px-6 py-4 text-right">
-                      <span className={`font-bold ${item.saldo_devedor > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                        {item.saldo_devedor > 0 ? '+' : ''}{item.saldo_devedor}
+                      <span
+                        className={`font-bold ${item.saldo_devedor > 0 ? 'text-red-600' : 'text-green-600'}`}
+                      >
+                        {item.saldo_devedor > 0 ? '+' : ''}
+                        {item.saldo_devedor}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
@@ -212,7 +249,7 @@ export default function Paletes() {
         <div className="px-6 py-4 border-b bg-gray-50">
           <h2 className="font-semibold text-gray-800">Vales Recentes</h2>
         </div>
-        
+
         {valesRecentes.length === 0 ? (
           <div className="p-8 text-center text-gray-500">
             <Package size={48} className="mx-auto mb-4 text-gray-300" />
@@ -223,14 +260,30 @@ export default function Paletes() {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nº Vale</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Data</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Transportadora</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Conferente</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Qtd</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Ações</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    Nº Vale
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    Data
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    Transportadora
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    Conferente
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    Tipo
+                  </th>
+                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+                    Qtd
+                  </th>
+                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+                    Ações
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -243,31 +296,38 @@ export default function Paletes() {
                       {formatarData(vale.data_emissao)}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-800">
-                      {vale.transportadoras?.nome_fantasia || vale.transportadoras?.razao_social}
+                      {vale.transportadoras?.nome_fantasia ||
+                        vale.transportadoras?.razao_social}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600">
                       {vale.motorista}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                        vale.tipo_movimentacao === 'RETIRADA'
-                          ? 'bg-orange-100 text-orange-800'
-                          : 'bg-green-100 text-green-800'
-                      }`}>
-                        {vale.tipo_movimentacao === 'RETIRADA' ? 'Retirada' : 'Devolução'}
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                          vale.tipo_movimentacao === 'RETIRADA'
+                            ? 'bg-orange-100 text-orange-800'
+                            : 'bg-green-100 text-green-800'
+                        }`}
+                      >
+                        {vale.tipo_movimentacao === 'RETIRADA'
+                          ? 'Retirada'
+                          : 'Devolução'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center text-sm font-medium">
                       {vale.quantidade}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                        vale.status === 'ASSINADO'
-                          ? 'bg-green-100 text-green-800'
-                          : vale.status === 'CANCELADO'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}>
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                          vale.status === 'ASSINADO'
+                            ? 'bg-green-100 text-green-800'
+                            : vale.status === 'CANCELADO'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-yellow-100 text-yellow-800'
+                        }`}
+                      >
                         {vale.status}
                       </span>
                     </td>
@@ -302,7 +362,9 @@ export default function Paletes() {
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-800">Confirmar Exclusão</h2>
+              <h2 className="text-lg font-semibold text-gray-800">
+                Confirmar Exclusão
+              </h2>
               <button
                 onClick={() => setValeParaExcluir(null)}
                 className="p-1 hover:bg-gray-100 rounded"
@@ -311,8 +373,10 @@ export default function Paletes() {
               </button>
             </div>
             <p className="text-gray-600 mb-6">
-              Tem certeza que deseja excluir o vale <strong>{valeParaExcluir.numero}</strong>?
-              <br />Esta ação não pode ser desfeita.
+              Tem certeza que deseja excluir o vale{' '}
+              <strong>{valeParaExcluir.numero}</strong>?
+              <br />
+              Esta ação não pode ser desfeita.
             </p>
             <div className="flex gap-3">
               <button

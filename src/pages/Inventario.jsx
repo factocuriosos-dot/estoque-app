@@ -9,24 +9,45 @@ import {
   Printer,
 } from 'lucide-react'
 
+// Ordena por código do produto, do menor para o maior.
+// Usa comparação numérica quando os dois códigos são números.
+function compararCodigo(a, b) {
+  const sa = String(a ?? '').trim()
+  const sb = String(b ?? '').trim()
+  const na = Number(sa)
+  const nb = Number(sb)
+  const ambosNumericos =
+    sa !== '' && sb !== '' && !Number.isNaN(na) && !Number.isNaN(nb)
+  if (ambosNumericos) return na - nb
+  return sa.localeCompare(sb, 'pt-BR', { numeric: true, sensitivity: 'base' })
+}
+
 export default function Inventario() {
   const [produtos, setProdutos] = useState([])
   const [loading, setLoading] = useState(true)
   const [busca, setBusca] = useState('')
+  // Tipo de Mapa Cego: 'cego' (totalmente cego) | 'quantidades' (mostra estoque)
+  const [tipoMapaCego, setTipoMapaCego] = useState('cego')
 
   useEffect(() => {
-    carregar()
-  }, [])
+    let ativo = true
 
-  async function carregar() {
-    setLoading(true)
-    const { data } = await supabase
-      .from('produtos')
-      .select('*')
-      .order('descricao')
-    setProdutos(data || [])
-    setLoading(false)
-  }
+    async function carregar() {
+      const { data } = await supabase
+        .from('produtos')
+        .select('*')
+        .order('descricao')
+      if (!ativo) return
+      setProdutos(data || [])
+      setLoading(false)
+    }
+
+    carregar()
+
+    return () => {
+      ativo = false
+    }
+  }, [])
 
   const filtrados = produtos.filter(
     (p) =>
@@ -74,13 +95,22 @@ export default function Inventario() {
     },
   ]
 
-  // Gera o Mapa Cego para contagem física: produtos ordenados por código
-  // (menor para o maior), com o estoque do sistema + coluna vazia para
-  // anotar a contagem física durante a conferência no galpão.
-  function imprimirMapaCego() {
+  // Gera o Mapa Cego para contagem física. Duas opções:
+  //   'cego'        -> Mapa totalmente cego (não mostra estoque do sistema)
+  //   'quantidades' -> Mapa aparecendo as quantidades (mostra estoque do sistema)
+  //
+  // Em todas as impressões, a sequência é por código do produto, do menor para o maior.
+  function imprimirMapaCego(tipo = 'cego') {
+    const mostrarQuantidade = tipo === 'quantidades'
+
+    // Todos os produtos, ordenados por código do menor para o maior.
     const ordenados = [...produtos].sort((a, b) =>
-      a.codigo.localeCompare(b.codigo, undefined, { numeric: true }),
+      compararCodigo(a.codigo, b.codigo),
     )
+
+    const tipoTexto = mostrarQuantidade
+      ? 'Mapa aparecendo as quantidades'
+      : 'Mapa totalmente cego'
 
     const dataHoje = new Date().toLocaleDateString('pt-BR')
     const horaAgora = new Date().toLocaleTimeString('pt-BR', {
@@ -96,7 +126,7 @@ export default function Inventario() {
           <td>${p.codigo}</td>
           <td>${p.descricao}</td>
           <td class="centro">${p.unidade}</td>
-          <td class="num">${p.quantidade}</td>
+          ${mostrarQuantidade ? `<td class="num">${p.quantidade}</td>` : ''}
           <td class="vazio"></td>
           <td class="vazio"></td>
         </tr>`,
@@ -186,6 +216,8 @@ export default function Inventario() {
 
   <div class="info-topo">
     <span>Data da contagem: ${dataHoje} — ${horaAgora}</span>
+    <span>Tipo: ${tipoTexto}</span>
+    <span>Ordenado por código (menor para o maior)</span>
     <span>Conferente: ____________________________</span>
     <span>Total de itens: ${ordenados.length}</span>
   </div>
@@ -197,7 +229,7 @@ export default function Inventario() {
         <th>Código</th>
         <th>Descrição</th>
         <th class="centro">UN</th>
-        <th class="num">Estoque (Sistema)</th>
+        ${mostrarQuantidade ? '<th class="num">Estoque (Sistema)</th>' : ''}
         <th class="centro">1ª Contagem</th>
         <th class="centro">2ª Contagem</th>
       </tr>
@@ -224,13 +256,27 @@ export default function Inventario() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Inventário</h1>
-        <button
-          onClick={imprimirMapaCego}
-          className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition"
-        >
-          <Printer size={18} />
-          Imprimir Mapa Cego
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Duas opções do Mapa Cego */}
+          <select
+            value={tipoMapaCego}
+            onChange={(e) => setTipoMapaCego(e.target.value)}
+            aria-label="Opções do Mapa Cego"
+            title="Escolha o tipo de Mapa Cego"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+          >
+            <option value="cego">Mapa totalmente cego</option>
+            <option value="quantidades">Mapa aparecendo as quantidades</option>
+          </select>
+          <button
+            onClick={() => imprimirMapaCego(tipoMapaCego)}
+            disabled={loading}
+            className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Printer size={18} />
+            Imprimir Mapa Cego
+          </button>
+        </div>
       </div>
 
       {/* Cards */}

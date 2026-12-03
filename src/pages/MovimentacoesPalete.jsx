@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { ArrowLeft, FileText, Truck, Package, Calendar, Printer } from 'lucide-react'
+import { ArrowLeft, FileText, Printer } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import ValePaletePrint from '../components/ValePaletePrint'
 
@@ -18,15 +18,7 @@ export default function MovimentacoesPalete() {
   })
   const [transportadoras, setTransportadoras] = useState([])
 
-  useEffect(() => {
-    carregarDados()
-  }, [])
-
-  useEffect(() => {
-    carregarMovimentacoes()
-  }, [filtro])
-
-  async function carregarDados() {
+  const carregarDados = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('transportadoras')
@@ -39,9 +31,9 @@ export default function MovimentacoesPalete() {
     } catch (err) {
       console.error(err)
     }
-  }
+  }, [])
 
-  async function carregarMovimentacoes() {
+  const carregarMovimentacoes = useCallback(async () => {
     try {
       setLoading(true)
       
@@ -77,7 +69,17 @@ export default function MovimentacoesPalete() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filtro])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    carregarDados()
+  }, [carregarDados])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    carregarMovimentacoes()
+  }, [carregarMovimentacoes])
 
   function handleFiltroChange(e) {
     const { name, value } = e.target
