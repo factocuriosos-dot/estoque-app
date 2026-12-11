@@ -9,8 +9,10 @@ import {
   Edit2,
   Trash2,
   X,
+  BarChart3,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import RelatorioSaldoPalete from '../components/RelatorioSaldoPalete'
 
 export default function Paletes() {
   const [saldo, setSaldo] = useState([])
@@ -19,6 +21,7 @@ export default function Paletes() {
   const [error, setError] = useState(null)
   const [valeParaExcluir, setValeParaExcluir] = useState(null)
   const [excluindo, setExcluindo] = useState(false)
+  const [valeParaRelatorio, setValeParaRelatorio] = useState(null)
 
   useEffect(() => {
     carregarDados()
@@ -333,6 +336,13 @@ export default function Paletes() {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <div className="flex items-center justify-center gap-1">
+                        <button
+                          onClick={() => setValeParaRelatorio(vale)}
+                          className="p-1.5 text-green-600 hover:bg-green-50 rounded"
+                          title="Relatório de Saldo"
+                        >
+                          <BarChart3 size={16} />
+                        </button>
                         <Link
                           to={`/paletes/editar/${vale.id}`}
                           className="p-1.5 text-blue-600 hover:bg-blue-50 rounded"
@@ -395,6 +405,14 @@ export default function Paletes() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal de relatório de saldo */}
+      {valeParaRelatorio && (
+        <RelatorioSaldoPalete
+          vale={valeParaRelatorio}
+          onClose={() => setValeParaRelatorio(null)}
+        />
       )}
     </div>
   )
